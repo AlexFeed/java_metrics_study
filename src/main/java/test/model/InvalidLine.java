@@ -2,9 +2,10 @@ package test.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
+import lombok.Getter;
 import java.io.Serializable;
 
+@Getter
 public class InvalidLine implements Serializable {
     private final int lineNumber;
     private final String line;
@@ -18,17 +19,5 @@ public class InvalidLine implements Serializable {
         this.lineNumber = lineNumber;
         this.line = line;
         this.reason = reason;
-    }
-
-    public int getLineNumber() {
-        return lineNumber;
-    }
-
-    public String getLine() {
-        return line;
-    }
-
-    public String getReason() {
-        return reason;
     }
 }

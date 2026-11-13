@@ -1,12 +1,14 @@
 package test.analysis;
+
+import lombok.Getter;
 import test.model.InvalidLine;
-import test.model.MetricRecord;
 
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+@Getter
 public class MetricAnalysisResult implements Serializable {
     private int totalLines;
     private int validLines;
@@ -34,18 +36,13 @@ public class MetricAnalysisResult implements Serializable {
         this.invalidLinesCount = this.errorLines.size();
     }
 
-    public int getTotalLines() { return totalLines; }
-    public int getValidLines() { return validLines; }
-    public int getInvalidLinesCount() { return invalidLinesCount; }
-    public boolean hasValidMetrics() { return validLines > 0; }
-    public Map<String, Integer> getCountByUnit() { return countByUnit; }
-    public Map<String, Integer> getCountByLevel() { return countByLevel; }
-    public int getWarningCount() { return warningCount; }
-    public int getCriticalCount() { return criticalCount; }
-    public int getAttentionCount() { return warningCount + criticalCount; }
-    public Map<String, Double> getMaxByUnit() { return maxByUnit; }
-    public Map<String, Double> getAvgByUnit() { return avgByUnit; }
-    public List<InvalidLine> getErrorLines() { return errorLines; }
+    public boolean hasValidMetrics() {
+        return validLines > 0;
+    }
+
+    public int getAttentionCount() {
+        return warningCount + criticalCount;
+    }
 
     public void setCountByUnit(Map<String, Integer> countByUnit) {
         this.countByUnit = Collections.unmodifiableMap(countByUnit);

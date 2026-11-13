@@ -1,9 +1,11 @@
 package test.model;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
+import lombok.Getter;
 import java.util.List;
 
+@Getter
 public class ParsedResult {
     private final String variant;
     private final int totalLines;
@@ -27,11 +29,4 @@ public class ParsedResult {
         this.records = records;
         this.invalidRecords = invalidRecords;
     }
-
-    public String getVariant() { return variant; }
-    public int getTotalLines() { return totalLines; }
-    public int getValidLines() { return validLines; }
-    public int getInvalidLines() { return invalidLines; }
-    public List<MetricRecord> getRecords() { return records; }
-    public List<InvalidLine> getInvalidRecords() { return invalidRecords; }
 }

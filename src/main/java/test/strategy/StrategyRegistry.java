@@ -109,7 +109,7 @@ public class StrategyRegistry {
     }
 
     /**
-     * Формирование красивого вывода для режима CLI: --list-strategies (раздел 12 ТЗ).
+     * Формирование красивого вывода для режима CLI: --list-strategies
      */
     public String getFormattedStrategyList() {
         if (strategies.isEmpty()) {
