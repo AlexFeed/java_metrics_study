@@ -4,35 +4,35 @@
   "validLines" : 6,
   "invalidLines" : 1,
   "records" : [ {
+    "metricName" : "jvm.memory.used",
     "value" : 512.0,
     "unit" : "mb",
-    "level" : "NORMAL",
-    "metricName" : "jvm.memory.used"
+    "level" : "NORMAL"
   }, {
+    "metricName" : "http.requests",
     "value" : 1200.0,
     "unit" : "count",
-    "level" : "NORMAL",
-    "metricName" : "http.requests"
+    "level" : "NORMAL"
   }, {
+    "metricName" : "http.errors",
     "value" : 45.0,
     "unit" : "count",
-    "level" : "WARNING",
-    "metricName" : "http.errors"
+    "level" : "WARNING"
   }, {
+    "metricName" : "cpu.usage",
     "value" : 82.0,
     "unit" : "percent",
-    "level" : "WARNING",
-    "metricName" : "cpu.usage"
+    "level" : "WARNING"
   }, {
+    "metricName" : "db.query.time",
     "value" : 340.0,
     "unit" : "ms",
-    "level" : "NORMAL",
-    "metricName" : "db.query.time"
+    "level" : "NORMAL"
   }, {
+    "metricName" : "jvm.gc.pause",
     "value" : 1200.0,
     "unit" : "ms",
-    "level" : "CRITICAL",
-    "metricName" : "jvm.gc.pause"
+    "level" : "CRITICAL"
   } ],
   "invalidRecords" : [ {
     "lineNumber" : 7,

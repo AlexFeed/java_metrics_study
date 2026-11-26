@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package analyzer;
+
+option java_package = "test.grpc";
+option java_multiple_files = true;
+
+// Сообщение для отдельной записи метрики
+message MetricRecordMessage {
+  string metric_name = 1;
+  double value = 2;
+  string unit = 3;
+  string level = 4;
+}
+
+// Запрос на отправку одной записи метрики
+message SendRecordRequest {
+  string group = 1;
+  MetricRecordMessage record = 2;
+}
+
+// Ответ на отправку записи
+message SendRecordResponse {
+  bool accepted = 1;
+}
+
+// Запрос на получение статистики и отчёта
+message StatisticsRequest {
+  string group = 1;
+  string analysis = 2;
+  string report_format = 3;
+}
+
+// Ответ со сводными данными и сформированным текстом отчёта
+message StatisticsResponse {
+  int64 total_records = 1;
+  map<string, int64> count_by_unit = 2;
+  map<string, int64> count_by_level = 3;
+  map<string, double> max_by_unit = 4;
+  map<string, double> avg_by_unit = 5;
+  string report_text = 6;
+}
+
+// gRPC-сервис для приёма метрик и расчёта статистики
+service StatisticsService {
+  rpc SendRecord(SendRecordRequest) returns (SendRecordResponse);
+  rpc GetStatistics(StatisticsRequest) returns (StatisticsResponse);
+}
