@@ -1,77 +1,71 @@
 package test.strategy;
 
+import org.springframework.stereotype.Component;
 import test.analysis.Analyzer;
-import test.annotation.StrategyComponent;
+import test.exception.UnknownStrategyException;
 import test.report.ReportBuilder;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Modifier;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
+@Component
 public class StrategyRegistry {
 
-    private final Map<StrategyKey, Object> strategies = new HashMap<>();
+    private final Map<StrategyKey, Analyzer<?, ?>> analyzers = new HashMap<>();
+    private final Map<StrategyKey, ReportBuilder<?>> reportBuilders = new HashMap<>();
 
-    public void register(Class<?> clazz) {
-        if (!clazz.isAnnotationPresent(StrategyComponent.class)) {
-            throw new IllegalArgumentException("Класс " + clazz.getName() + " не помечен аннотацией @StrategyComponent");
+    public StrategyRegistry(List<Analyzer<?, ?>> analyzerList,
+                            List<ReportBuilder<?>> reportBuilderList) {
+        for (Analyzer<?, ?> analyzer : analyzerList) {
+            registerAnalyzer(analyzer);
         }
+        for (ReportBuilder<?> reportBuilder : reportBuilderList) {
+            registerReportBuilder(reportBuilder);
+        }
+    }
 
-        StrategyComponent meta = clazz.getAnnotation(StrategyComponent.class);
-        String group = meta.group().trim().toLowerCase();
-        String name = meta.name().trim().toLowerCase();
-        StrategyType type = meta.type();
-
-        StrategyKey key = new StrategyKey(group, name, type);
-
-        if (strategies.containsKey(key)) {
-            Object existing = strategies.get(key);
+    private void registerAnalyzer(Analyzer<?, ?> analyzer) {
+        StrategyKey key = buildKey(analyzer.getGroup(), analyzer.getName(), StrategyType.ANALYZER, analyzer.getClass());
+        Analyzer<?, ?> existing = analyzers.putIfAbsent(key, analyzer);
+        if (existing != null) {
             throw new IllegalStateException(String.format(
-                    "Обнаружен дубликат стратегии! Ключ [%s:%s:%s] уже зарегистрирован классом %s. Попытка зарегистрировать: %s",
-                    group, name, type, existing.getClass().getName(), clazz.getName()
+                    "Обнаружен дубликат стратегии ANALYZER [%s:%s]: %s и %s",
+                    key.group(), key.name(), existing.getClass().getName(), analyzer.getClass().getName()
             ));
         }
+    }
 
-        int modifiers = clazz.getModifiers();
-        if (Modifier.isAbstract(modifiers) || Modifier.isInterface(modifiers)) {
-            throw new IllegalArgumentException("Класс стратегии не может быть абстрактным или интерфейсом: " + clazz.getName());
-        }
-
-        if (type == StrategyType.ANALYZER && !Analyzer.class.isAssignableFrom(clazz)) {
-            throw new IllegalArgumentException(String.format(
-                    "Класс %s объявлен как ANALYZER, но не реализует интерфейс %s",
-                    clazz.getName(), Analyzer.class.getName()
+    private void registerReportBuilder(ReportBuilder<?> reportBuilder) {
+        StrategyKey key = buildKey(reportBuilder.getGroup(), reportBuilder.getName(), StrategyType.REPORT, reportBuilder.getClass());
+        ReportBuilder<?> existing = reportBuilders.putIfAbsent(key, reportBuilder);
+        if (existing != null) {
+            throw new IllegalStateException(String.format(
+                    "Обнаружен дубликат стратегии REPORT [%s:%s]: %s и %s",
+                    key.group(), key.name(), existing.getClass().getName(), reportBuilder.getClass().getName()
             ));
         }
-        if (type == StrategyType.REPORT && !ReportBuilder.class.isAssignableFrom(clazz)) {
-            throw new IllegalArgumentException(String.format(
-                    "Класс %s объявлен как REPORT, но не реализует интерфейс %s",
-                    clazz.getName(), ReportBuilder.class.getName()
-            ));
-        }
+    }
 
-        Object instance;
-        try {
-            Constructor<?> constructor = clazz.getConstructor();
-            instance = constructor.newInstance();
-        } catch (NoSuchMethodException e) {
-            throw new IllegalArgumentException("У класса " + clazz.getName() + " отсутствует публичный конструктор без параметров", e);
-        } catch (Exception e) {
-            throw new RuntimeException("Не удалось создать экземпляр класса " + clazz.getName() + " через рефлексию: " + e.getMessage(), e);
+    private StrategyKey buildKey(String rawGroup, String rawName, StrategyType type, Class<?> strategyClass) {
+        String group = normalize(rawGroup);
+        String name = normalize(rawName);
+        if (group.isEmpty() || name.isEmpty()) {
+            throw new IllegalStateException(
+                    "Стратегия " + strategyClass.getName() + " должна задавать непустые group и name"
+            );
         }
-
-        strategies.put(key, instance);
+        return new StrategyKey(group, name, type);
     }
 
     @SuppressWarnings("unchecked")
     public <T, R> Analyzer<T, R> getAnalyzer(String group, String name) {
-        StrategyKey key = new StrategyKey(group.toLowerCase(), name.toLowerCase(), StrategyType.ANALYZER);
-        Object strategy = strategies.get(key);
-
+        StrategyKey key = new StrategyKey(normalize(group), normalize(name), StrategyType.ANALYZER);
+        Analyzer<?, ?> strategy = analyzers.get(key);
         if (strategy == null) {
-            throw new IllegalArgumentException(String.format(
-                    "Стратегия анализа не найдена для группы '%s' и имени '%s'. Доступные стратегии можно увидеть через --list-strategies",
-                    group, name
+            throw new UnknownStrategyException(String.format(
+                    "Стратегия анализа не найдена: group='%s', name='%s'", group, name
             ));
         }
         return (Analyzer<T, R>) strategy;
@@ -79,55 +73,17 @@ public class StrategyRegistry {
 
     @SuppressWarnings("unchecked")
     public <R> ReportBuilder<R> getReportBuilder(String group, String name) {
-        StrategyKey key = new StrategyKey(group.toLowerCase(), name.toLowerCase(), StrategyType.REPORT);
-        Object strategy = strategies.get(key);
-
+        StrategyKey key = new StrategyKey(normalize(group), normalize(name), StrategyType.REPORT);
+        ReportBuilder<?> strategy = reportBuilders.get(key);
         if (strategy == null) {
-            throw new IllegalArgumentException(String.format(
-                    "Стратегия отчёта не найдена для группы '%s' и имени '%s'. Доступные стратегии можно увидеть через --list-strategies",
-                    group, name
+            throw new UnknownStrategyException(String.format(
+                    "Стратегия отчёта не найдена: group='%s', name='%s'", group, name
             ));
         }
         return (ReportBuilder<R>) strategy;
     }
 
-    public String getFormattedStrategyList() {
-        if (strategies.isEmpty()) {
-            return "Зарегистрированных стратегий нет.\n";
-        }
-
-        Map<String, Map<StrategyType, List<String>>> grouped = new TreeMap<>();
-
-        for (StrategyKey key : strategies.keySet()) {
-            grouped.computeIfAbsent(key.group(), g -> new EnumMap<>(StrategyType.class))
-                    .computeIfAbsent(key.type(), t -> new ArrayList<>())
-                    .add(key.name());
-        }
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("Доступные стратегии\n\n");
-
-        for (Map.Entry<String, Map<StrategyType, List<String>>> groupEntry : grouped.entrySet()) {
-            sb.append("Группа: ").append(groupEntry.getKey()).append("\n");
-
-            Map<StrategyType, List<String>> byType = groupEntry.getValue();
-
-            sb.append("  ").append(StrategyType.ANALYZER).append(":\n");
-            List<String> analyzers = byType.getOrDefault(StrategyType.ANALYZER, Collections.emptyList());
-            Collections.sort(analyzers);
-            for (String a : analyzers) {
-                sb.append("    ").append(a).append("\n");
-            }
-
-            sb.append("  ").append(StrategyType.REPORT).append(":\n");
-            List<String> reports = byType.getOrDefault(StrategyType.REPORT, Collections.emptyList());
-            Collections.sort(reports);
-            for (String r : reports) {
-                sb.append("    ").append(r).append("\n");
-            }
-            sb.append("\n");
-        }
-
-        return sb.toString();
+    private String normalize(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 }

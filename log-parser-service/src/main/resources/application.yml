@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: http-api-gateway
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  grpc:
+    host: ${GRPC_CLIENT_HOST:localhost}
+    port: ${GRPC_CLIENT_PORT:9090}
+    timeout-seconds: ${GRPC_CLIENT_TIMEOUT_SECONDS:5}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

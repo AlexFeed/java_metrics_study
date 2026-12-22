@@ -1,19 +1,24 @@
 package test.report;
 
+import org.springframework.stereotype.Component;
 import test.analysis.MetricAnalysisResult;
-import test.annotation.StrategyComponent;
 import test.model.InvalidLine;
-import test.strategy.StrategyType;
 
 import java.util.Locale;
 import java.util.Map;
 
-@StrategyComponent(
-        name = "standard",
-        group = "metrics",
-        type = StrategyType.REPORT
-)
+@Component
 public class StandardMetricReportBuilder implements ReportBuilder<MetricAnalysisResult> {
+
+    @Override
+    public String getGroup() {
+        return "metrics";
+    }
+
+    @Override
+    public String getName() {
+        return "standard";
+    }
 
     @Override
     public String build(MetricAnalysisResult result) {

@@ -1,11 +1,10 @@
 package test.mapper;
 
+import org.springframework.stereotype.Component;
 import test.grpc.MetricRecordMessage;
 import test.model.MetricRecord;
 
-/**
- * Преобразователь доменных объектов MetricRecord в Protobuf-сообщения MetricRecordMessage.
- */
+@Component
 public class MetricProtoMapper {
 
     public MetricRecordMessage toProto(MetricRecord record) {

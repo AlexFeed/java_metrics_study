@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: statistics-service
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+
+app:
+  grpc:
+    port: ${GRPC_SERVER_PORT:9090}
+  db:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:metrics}
+    username: ${POSTGRES_USER:metrics_user}
+    password: ${POSTGRES_PASSWORD:}
+    connect-timeout-seconds: ${DB_CONNECT_TIMEOUT_SECONDS:2}
+    socket-timeout-seconds: ${DB_SOCKET_TIMEOUT_SECONDS:3}
+    query-timeout-seconds: ${DB_QUERY_TIMEOUT_SECONDS:3}

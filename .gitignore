@@ -18,3 +18,10 @@ buildNumber.properties
 
 .idea/
 
+# Local environment files with secrets
+.env
+.env.*
+!.env.example
+*.log
+
+*.md

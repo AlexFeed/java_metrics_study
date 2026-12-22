@@ -5,6 +5,15 @@ package analyzer;
 option java_package = "test.grpc";
 option java_multiple_files = true;
 
+// Единые машинно-читаемые коды ошибок от внутреннего gRPC-сервиса
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  INVALID_RECORD = 1;
+  UNKNOWN_STRATEGY = 2;
+  DATABASE_UNAVAILABLE = 3;
+  INTERNAL_ERROR = 4;
+}
+
 // Сообщение для отдельной записи метрики
 message MetricRecordMessage {
   string metric_name = 1;
@@ -22,6 +31,7 @@ message SendRecordRequest {
 // Ответ на отправку записи
 message SendRecordResponse {
   bool accepted = 1;
+  int64 id = 2;
 }
 
 // Запрос на получение статистики и отчёта

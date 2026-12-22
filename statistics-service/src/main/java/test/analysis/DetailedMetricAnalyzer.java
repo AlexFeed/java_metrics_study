@@ -1,33 +1,43 @@
 package test.analysis;
 
-import test.annotation.StrategyComponent;
+import org.springframework.stereotype.Component;
 import test.model.MetricRecord;
-import test.strategy.StrategyType;
 
 import java.util.List;
 
-@StrategyComponent(
-        name = "detailed",
-        group = "metrics",
-        type = StrategyType.ANALYZER
-)
+@Component
 public class DetailedMetricAnalyzer implements Analyzer<MetricRecord, MetricAnalysisResult> {
 
-    private final List<MetricStrategy> strategies = List.of(
-            new CountByUnitStrategy(),
-            new CountByLevelStrategy(),
-            new MaxByUnitStrategy(),
-            new AverageByUnitStrategy()
-    );
+    private final List<MetricStrategy> strategies;
+
+    public DetailedMetricAnalyzer(CountByUnitStrategy countByUnitStrategy,
+                                  CountByLevelStrategy countByLevelStrategy,
+                                  MaxByUnitStrategy maxByUnitStrategy,
+                                  AverageByUnitStrategy averageByUnitStrategy) {
+        this.strategies = List.of(
+                countByUnitStrategy,
+                countByLevelStrategy,
+                maxByUnitStrategy,
+                averageByUnitStrategy
+        );
+    }
+
+    @Override
+    public String getGroup() {
+        return "metrics";
+    }
+
+    @Override
+    public String getName() {
+        return "detailed";
+    }
 
     @Override
     public MetricAnalysisResult analyze(List<MetricRecord> records) {
         MetricAnalysisResult result = new MetricAnalysisResult();
-
         for (MetricStrategy strategy : strategies) {
             strategy.calculate(records, result);
         }
-
         return result;
     }
 }
